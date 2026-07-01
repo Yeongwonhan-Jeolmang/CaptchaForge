@@ -210,8 +210,6 @@ class DistortionEngine:
         Returns:
             A new sheared image (same size, edges clipped).
         """
-        from PIL import ImageTransform
-
         w, h = image.size
         # PIL affine transform: (a, b, c, d, e, f) where
         # x_src = a*x + b*y + c,  y_src = d*x + e*y + f
@@ -219,9 +217,9 @@ class DistortionEngine:
                 shear_y, 1, -shear_y * w / 2)
         return image.transform(
             (w, h),
-            Image.AFFINE,
+            Image.Transform.AFFINE,
             data,
-            resample=Image.BILINEAR,
+            resample=Image.Resampling.BILINEAR,
         )
 
     # ------------------------------------------------------------------ #
@@ -257,9 +255,9 @@ class DistortionEngine:
         coeffs = DistortionEngine._find_perspective_coeffs(src_pts, dst_pts)
         return image.transform(
             (w, h),
-            Image.PERSPECTIVE,
+            Image.Transform.PERSPECTIVE,
             coeffs,
-            resample=Image.BILINEAR,
+            resample=Image.Resampling.BILINEAR,
         )
 
     # ------------------------------------------------------------------ #
