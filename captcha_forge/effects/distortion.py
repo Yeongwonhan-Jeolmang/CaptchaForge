@@ -175,14 +175,14 @@ class DistortionEngine:
         dst = np.zeros_like(src)
 
         cx, cy = w / 2.0, h / 2.0
-        max_r = math.sqrt(cx ** 2 + cy ** 2)
+        max_r = math.sqrt(cx**2 + cy**2)
 
         for y in range(h):
             for x in range(w):
                 dx = (x - cx) / cx
                 dy = (y - cy) / cy
-                r = math.sqrt(dx ** 2 + dy ** 2)
-                factor = 1 + strength * r ** 2
+                r = math.sqrt(dx**2 + dy**2)
+                factor = 1 + strength * r**2
                 sx = int(cx + cx * dx * factor)
                 sy = int(cy + cy * dy * factor)
                 if 0 <= sx < w and 0 <= sy < h:
@@ -213,8 +213,7 @@ class DistortionEngine:
         w, h = image.size
         # PIL affine transform: (a, b, c, d, e, f) where
         # x_src = a*x + b*y + c,  y_src = d*x + e*y + f
-        data = (1, shear_x, -shear_x * h / 2,
-                shear_y, 1, -shear_y * w / 2)
+        data = (1, shear_x, -shear_x * h / 2, shear_y, 1, -shear_y * w / 2)
         return image.transform(
             (w, h),
             Image.Transform.AFFINE,
@@ -246,10 +245,14 @@ class DistortionEngine:
 
         src_pts = [0, 0, w, 0, w, h, 0, h]
         dst_pts = [
-            random.randint(0, dx),       random.randint(0, dy),
-            w - random.randint(0, dx),   random.randint(0, dy),
-            w - random.randint(0, dx),   h - random.randint(0, dy),
-            random.randint(0, dx),       h - random.randint(0, dy),
+            random.randint(0, dx),
+            random.randint(0, dy),
+            w - random.randint(0, dx),
+            random.randint(0, dy),
+            w - random.randint(0, dx),
+            h - random.randint(0, dy),
+            random.randint(0, dx),
+            h - random.randint(0, dy),
         ]
 
         coeffs = DistortionEngine._find_perspective_coeffs(src_pts, dst_pts)
@@ -304,9 +307,7 @@ class DistortionEngine:
     def _find_perspective_coeffs(src: list, dst: list) -> list:
         """Solve for 8-parameter perspective transform coefficients."""
         matrix = []
-        for (x, y), (X, Y) in zip(
-            zip(src[::2], src[1::2]), zip(dst[::2], dst[1::2])
-        ):
+        for (x, y), (X, Y) in zip(zip(src[::2], src[1::2]), zip(dst[::2], dst[1::2])):
             matrix.append([x, y, 1, 0, 0, 0, -X * x, -X * y])
             matrix.append([0, 0, 0, x, y, 1, -Y * x, -Y * y])
 

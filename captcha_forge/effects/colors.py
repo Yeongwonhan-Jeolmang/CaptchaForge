@@ -42,7 +42,12 @@ PALETTES: dict = {
         "accents": [(100, 80, 200), (120, 100, 220), (80, 60, 180)],
     },
     "coral": {
-        "backgrounds": [(240, 220, 210), (250, 230, 220), (235, 210, 200), (245, 225, 215)],
+        "backgrounds": [
+            (240, 220, 210),
+            (250, 230, 220),
+            (235, 210, 200),
+            (245, 225, 215),
+        ],
         "texts": [(140, 40, 30), (160, 50, 40), (120, 30, 20), (180, 60, 50)],
         "accents": [(220, 100, 80), (200, 80, 60), (240, 120, 100)],
     },
@@ -57,7 +62,12 @@ PALETTES: dict = {
         "accents": [(255, 0, 100), (200, 0, 80), (255, 50, 120)],
     },
     "parchment": {
-        "backgrounds": [(235, 225, 195), (245, 235, 210), (225, 215, 185), (240, 230, 205)],
+        "backgrounds": [
+            (235, 225, 195),
+            (245, 235, 210),
+            (225, 215, 185),
+            (240, 230, 205),
+        ],
         "texts": [(60, 40, 10), (80, 55, 20), (45, 30, 5), (100, 70, 30)],
         "accents": [(150, 100, 40), (130, 85, 30), (170, 115, 50)],
     },
@@ -181,7 +191,11 @@ class ColorPalette:
         if mode == "solid":
             return random.choice(p["texts"])
         if mode == "random":
-            return (random.randint(80, 255), random.randint(80, 255), random.randint(80, 255))
+            return (
+                random.randint(80, 255),
+                random.randint(80, 255),
+                random.randint(80, 255),
+            )
         return random.choice(p["texts"])
 
     def char_gradient_colours(self, n: int) -> List[RGB]:

@@ -201,6 +201,7 @@ class TextCaptcha(BaseCaptcha):
             palette.paint_pattern_background(image)
         else:
             from PIL import ImageDraw as _ID
+
             _ID.Draw(image).rectangle(
                 [0, 0, image.width, image.height],
                 fill=palette.pick_background(),
@@ -262,7 +263,11 @@ class TextCaptcha(BaseCaptcha):
             # Paste onto main image
             jitter = self.config.char_spacing_jitter
             x = cell_w * i + cell_w // 2 + self._rng.randint(-jitter, jitter)
-            y = h // 2 - tmp.height // 2 + self._rng.randint(-int(6 * mult), int(6 * mult))
+            y = (
+                h // 2
+                - tmp.height // 2
+                + self._rng.randint(-int(6 * mult), int(6 * mult))
+            )
             x = max(0, min(w - tmp.width, x))
             y = max(0, min(h - tmp.height, y))
 

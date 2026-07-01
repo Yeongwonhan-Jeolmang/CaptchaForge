@@ -56,7 +56,9 @@ class NoiseGenerator:
         n_pixels = int(h * w * density)
         xs = self._np_rng.integers(0, w, n_pixels)
         ys = self._np_rng.integers(0, h, n_pixels)
-        noise = self._np_rng.integers(-colour_variance, colour_variance + 1, (n_pixels, 3))
+        noise = self._np_rng.integers(
+            -colour_variance, colour_variance + 1, (n_pixels, 3)
+        )
         arr[ys, xs] = np.clip(arr[ys, xs] + noise, 0, 255)
         return Image.fromarray(arr.astype(np.uint8))
 
@@ -203,7 +205,13 @@ class NoiseGenerator:
             y1 = self._rng.randint(h // 2, h + h // 4)
             start = self._rng.randint(0, 360)
             end = start + self._rng.randint(45, 270)
-            draw.arc([x0, y0, x1, y1], start=start, end=end, fill=c, width=self._rng.randint(1, 2))
+            draw.arc(
+                [x0, y0, x1, y1],
+                start=start,
+                end=end,
+                fill=c,
+                width=self._rng.randint(1, 2),
+            )
 
     # ------------------------------------------------------------------ #
     # Softening
@@ -252,14 +260,14 @@ class NoiseGenerator:
             x = (
                 (1 - t) ** 3 * p0[0]
                 + 3 * (1 - t) ** 2 * t * p1[0]
-                + 3 * (1 - t) * t ** 2 * p2[0]
-                + t ** 3 * p3[0]
+                + 3 * (1 - t) * t**2 * p2[0]
+                + t**3 * p3[0]
             )
             y = (
                 (1 - t) ** 3 * p0[1]
                 + 3 * (1 - t) ** 2 * t * p1[1]
-                + 3 * (1 - t) * t ** 2 * p2[1]
-                + t ** 3 * p3[1]
+                + 3 * (1 - t) * t**2 * p2[1]
+                + t**3 * p3[1]
             )
             points.append((int(x), int(y)))
 

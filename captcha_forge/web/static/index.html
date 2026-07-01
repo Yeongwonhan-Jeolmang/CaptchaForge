@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaptchaForge — Professional Captcha Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="app-header">
+    <div class="logo">
+      <div class="logo-icon">🔒</div>
+      <div>
+        <div>CaptchaForge</div>
+        <div class="logo-sub">Professional Captcha Generator</div>
+      </div>
+    </div>
+    <div class="header-spacer"></div>
+    <span class="header-badge">v1.0.0</span>
+    <button class="theme-btn" id="themeToggle" title="Toggle theme">🌙</button>
+  </header>
+
+  <!-- ═══ SIDEBAR NAV ═══ -->
+  <nav class="app-nav">
+    <span class="nav-section">Generate</span>
+    <button class="nav-btn active" data-tab="generator">
+      <span class="nav-icon">⚡</span> Generator
+    </button>
+    <button class="nav-btn" data-tab="batch">
+      <span class="nav-icon">📦</span> Batch
+    </button>
+
+    <span class="nav-section">Verification</span>
+    <button class="nav-btn" data-tab="verify">
+      <span class="nav-icon">✅</span> Verify
+    </button>
+    <button class="nav-btn" data-tab="stats">
+      <span class="nav-icon">📊</span> Statistics
+    </button>
+
+    <span class="nav-section">Reference</span>
+    <button class="nav-btn" data-tab="docs">
+      <span class="nav-icon">📖</span> API Docs
+    </button>
+
+    <div class="nav-footer">
+      <small>Press <span class="kbd">G</span> to generate</small>
+      <small style="margin-top:.3rem">Flask + Python 🐍</small>
+    </div>
+  </nav>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main class="app-main">
+
+    <!-- ──────────────── GENERATOR TAB ──────────────── -->
+    <div class="tab-panel active" id="tab-generator">
+      <div class="page-header">
+        <h2>Captcha Generator</h2>
+        <p>Configure and generate captcha images with real-time preview and inline verification.</p>
+      </div>
+
+      <div class="generator-grid">
+
+        <!-- Controls column -->
+        <div class="controls-col">
+
+          <!-- Type -->
+          <div class="card">
+            <div class="card-title">Captcha Type</div>
+            <div class="btn-group">
+              <button class="pill type-btn active" data-type="text">📝 Text</button>
+              <button class="pill type-btn" data-type="math">🧮 Math</button>
+              <button class="pill type-btn" data-type="pattern">🔷 Pattern</button>
+            </div>
+          </div>
+
+          <!-- Difficulty -->
+          <div class="card">
+            <div class="card-title">Difficulty</div>
+            <div class="btn-group">
+              <button class="pill diff-btn" data-diff="easy">Easy</button>
+              <button class="pill diff-btn active" data-diff="medium">Medium</button>
+              <button class="pill diff-btn" data-diff="hard">Hard</button>
+              <button class="pill diff-btn" data-diff="extreme">Extreme</button>
+            </div>
+          </div>
+
+          <!-- Options -->
+          <div class="card">
+            <div class="card-title">Options</div>
+
+            <div class="field" id="lengthGroup">
+              <div class="range-label">
+                <label>Character Length</label>
+                <span class="range-hint" id="lengthHint">6</span>
+              </div>
+              <input type="range" id="lengthRange" min="3" max="10" value="6" />
+            </div>
+
+            <div class="field">
+              <label>Colour Palette</label>
+              <select id="paletteSelect">
+                <option value="random">🎲 Random</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Background Mode</label>
+              <select id="bgModeSelect">
+                <option value="gradient">Gradient</option>
+                <option value="noise">Noise</option>
+                <option value="pattern">Pattern</option>
+                <option value="solid">Solid</option>
+              </select>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label>Width (px)</label>
+                <input type="number" id="widthInput" value="320" min="160" max="800" />
+              </div>
+              <div class="field">
+                <label>Height (px)</label>
+                <input type="number" id="heightInput" value="120" min="60" max="400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Generate button -->
+          <button class="btn btn-primary btn-full" id="generateBtn">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+            Generate Captcha
+          </button>
+
+        </div><!-- /controls-col -->
+
+        <!-- Preview column -->
+        <div class="preview-col">
+
+          <!-- Preview -->
+          <div class="card">
+            <div class="card-title row">
+              Preview
+              <div class="spacer"></div>
+              <button class="btn btn-secondary" id="copyBtn" disabled style="padding:.3rem .7rem;font-size:.78rem">Copy</button>
+              <button class="btn btn-secondary" id="downloadBtn" disabled style="padding:.3rem .7rem;font-size:.78rem">Download</button>
+            </div>
+
+            <div class="preview-wrap">
+              <div class="preview-inner">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                  <div class="placeholder-icon">🖼</div>
+                  <span>Captcha will appear here</span>
+                </div>
+                <div class="spinner hidden" id="previewSpinner"></div>
+                <img id="previewImage" class="hidden" alt="Generated captcha" />
+              </div>
+
+              <div class="meta-strip" id="metaStrip">
+                <span class="meta-item">Type: <strong id="metaType">—</strong></span>
+                <span class="meta-item">Difficulty: <strong id="metaDiff">—</strong></span>
+                <span class="meta-item meta-id" id="metaId">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verify widget -->
+          <div class="card hidden" id="verifyWidget">
+            <div class="card-title">Inline Verification</div>
+            <p style="font-size:.8rem;margin-bottom:.65rem" id="verifyHint">Type the characters shown above.</p>
+            <div class="verify-row">
+              <input type="text" id="verifyInput" placeholder="Enter your answer…" autocomplete="off" autocorrect="off" autocapitalize="off" />
+              <button class="btn btn-primary" id="verifyBtn">Verify</button>
+            </div>
+            <div class="verify-result hidden" id="verifyResult"></div>
+            <div class="divider"></div>
+            <details class="answer-reveal" id="answerReveal">
+              <summary>Reveal answer</summary>
+              <div class="answer-text" id="revealAnswer"></div>
+            </details>
+          </div>
+
+          <!-- History -->
+          <div class="card">
+            <div class="history-header">
+              <div class="card-title" style="margin-bottom:0">History</div>
+              <button class="btn btn-danger" id="clearHistoryBtn" style="padding:.25rem .6rem;font-size:.75rem">Clear</button>
+            </div>
+            <div class="history-grid" id="historyList">
+              <p class="history-empty">No captchas generated yet.</p>
+            </div>
+          </div>
+
+        </div><!-- /preview-col -->
+      </div><!-- /generator-grid -->
+    </div><!-- /tab-generator -->
+
+    <!-- ──────────────── BATCH TAB ──────────────── -->
+    <div class="tab-panel" id="tab-batch">
+      <div class="page-header">
+        <h2>Batch Generation</h2>
+        <p>Generate up to 20 captchas at once. Click any result to download it.</p>
+      </div>
+
+      <div class="batch-layout">
+        <div>
+          <div class="card">
+            <div class="card-title">Batch Settings</div>
+
+            <div class="field">
+              <div class="range-label">
+                <label>Count</label>
+                <span class="range-hint" id="batchCountHint">6</span>
+              </div>
+              <input type="range" id="batchCount" min="1" max="20" value="6" />
+            </div>
+
+            <div class="field">
+              <label>Type</label>
+              <select id="batchType">
+                <option value="text">Text</option>
+                <option value="math">Math</option>
+                <option value="pattern">Pattern</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Difficulty</label>
+              <select id="batchDifficulty">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+                <option value="extreme">Extreme</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Palette</label>
+              <select id="batchPalette">
+                <option value="random">Random</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary btn-full" id="batchGenerateBtn">
+              📦 Generate Batch
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">Results</div>
+            <div id="batchProgress" class="hidden">
+              <div class="progress-bar">
+                <div class="progress-fill" id="batchProgressFill" style="width:0%"></div>
+              </div>
+              <p class="progress-label" id="batchProgressLabel">Working…</p>
+            </div>
+            <div id="batchResults"></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /tab-batch -->
+
+    <!-- ──────────────── VERIFY TAB ──────────────── -->
+    <div class="tab-panel" id="tab-verify">
+      <div class="page-header">
+        <h2>Verify &amp; Inspect</h2>
+        <p>Verify a session answer or inspect a session's metadata.</p>
+      </div>
+
+      <div class="verify-layout">
+        <!-- Verify -->
+        <div class="card">
+          <div class="card-title">Verify Session</div>
+          <div class="field">
+            <label>Session ID</label>
+            <input type="text" id="verifySessionId" placeholder="Paste session UUID…" />
+          </div>
+          <div class="field">
+            <label>Answer</label>
+            <input type="text" id="verifyAnswer" placeholder="Your answer…" />
+          </div>
+          <button class="btn btn-primary btn-full" id="verifySubmitBtn">✅ Verify</button>
+          <div id="verifyOutput" style="margin-top:.75rem"></div>
+        </div>
+
+        <!-- Inspect -->
+        <div class="card">
+          <div class="card-title">Inspect Session</div>
+          <div class="field">
+            <label>Session ID</label>
+            <input type="text" id="inspectSessionId" placeholder="Paste session UUID…" />
+          </div>
+          <button class="btn btn-secondary btn-full" id="inspectBtn">🔍 Inspect</button>
+          <div id="inspectOutput" style="margin-top:.75rem"></div>
+        </div>
+      </div>
+    </div><!-- /tab-verify -->
+
+    <!-- ──────────────── STATS TAB ──────────────── -->
+    <div class="tab-panel" id="tab-stats">
+      <div class="page-header row">
+        <div>
+          <h2>Statistics</h2>
+          <p>Live session and generation metrics for the current server instance.</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-secondary" id="refreshStatsBtn">🔄 Refresh</button>
+      </div>
+
+      <div class="stats-grid" id="statsCards">
+        <div class="stat-card"><div class="stat-label">Total Created</div><div class="stat-value">—</div></div>
+        <div class="stat-card success"><div class="stat-label">Verified</div><div class="stat-value">—</div></div>
+        <div class="stat-card error"><div class="stat-label">Failed</div><div class="stat-value">—</div></div>
+        <div class="stat-card"><div class="stat-label">Expired</div><div class="stat-value">—</div></div>
+        <div class="stat-card error"><div class="stat-label">Locked</div><div class="stat-value">—</div></div>
+        <div class="stat-card accent"><div class="stat-label">Active Sessions</div><div class="stat-value">—</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Sessions</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Session ID</th>
+              <th>Type</th>
+              <th>Difficulty</th>
+              <th>Attempts</th>
+              <th>Expires</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsBody">
+            <tr><td colspan="6" class="empty-cell">Load stats to see sessions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /tab-stats -->
+
+    <!-- ──────────────── DOCS TAB ──────────────── -->
+    <div class="tab-panel" id="tab-docs">
+      <div class="page-header">
+        <h2>API Reference</h2>
+        <p>All REST endpoints exposed by the CaptchaForge server.</p>
+      </div>
+
+      <div class="docs-layout">
+        <nav class="docs-nav">
+          <button class="docs-link active">Generate</button>
+          <button class="docs-link">Verify</button>
+          <button class="docs-link">Batch</button>
+          <button class="docs-link">Session</button>
+          <button class="docs-link">Stats</button>
+          <button class="docs-link">Config</button>
+        </nav>
+
+        <div>
+          <div class="docs-section card">
+            <h3>Generate a Captcha</h3>
+
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <span class="endpoint-path">/api/generate</span>
+              </div>
+              <p class="endpoint-desc">Generate a single captcha image. Returns a Base64 PNG and an optional session ID.</p>
+              <pre>{
+  "type":           "text",      // "text" | "math" | "pattern"
+  "difficulty":     "medium",    // "easy" | "medium" | "hard" | "extreme"
+  "palette":        "random",    // palette name or "random"
+  "length":         6,           // chars (text only)
+  "width":          320,         // pixels
+  "height":         120,
+  "create_session": true         // create verifiable session
+}</pre>
+              <pre>// Response
+{
+  "ok":           true,
+  "captcha_id":   "uuid",
+  "captcha_type": "text",
+  "difficulty":   "medium",
+  "data_uri":     "data:image/png;base64,…",
+  "image_b64":    "…",
+  "session_id":   "uuid",        // when create_session=true
+  "metadata":     { … }
+}</pre>
+            </div>
+
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-path">/api/types</span>
+              </div>
+              <p class="endpoint-desc">List supported captcha types.</p>
+            </div>
+
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-path">/api/palettes</span>
+              </div>
+              <p class="endpoint-desc">List available colour palette names.</p>
+            </div>
+          </div>
+
+          <div class="docs-section card" style="margin-top:1rem">
+            <h3>Verify an Answer</h3>
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <span class="endpoint-path">/api/verify</span>
+              </div>
+              <p class="endpoint-desc">Check a user-supplied answer against an active session. Case-insensitive. Single-use.</p>
+              <pre>{
+  "session_id": "uuid",
+  "answer":     "ABC123"
+}</pre>
+              <pre>// Response
+{
+  "ok":            true,   // or false
+  "success":       true,
+  "message":       "Captcha verified successfully.",
+  "attempts_left": 2,
+  "code":          "OK"    // OK | WRONG | LOCKED | EXPIRED | NOT_FOUND
+}</pre>
+            </div>
+          </div>
+
+          <div class="docs-section card" style="margin-top:1rem">
+            <h3>Batch Generation</h3>
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <span class="endpoint-path">/api/batch</span>
+              </div>
+              <p class="endpoint-desc">Generate up to 20 captchas in a single request.</p>
+              <pre>{
+  "count":           6,
+  "type":            "text",
+  "difficulty":      "hard",
+  "palette":         "neon",
+  "create_sessions": true
+}</pre>
+            </div>
+          </div>
+
+          <div class="docs-section card" style="margin-top:1rem">
+            <h3>Session Management</h3>
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-path">/api/session/&lt;session_id&gt;</span>
+              </div>
+              <p class="endpoint-desc">Inspect a session (answer is never returned).</p>
+            </div>
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-path">/api/sessions</span>
+              </div>
+              <p class="endpoint-desc">List sessions. Add <code>?include_used=true</code> to include expired/used sessions.</p>
+            </div>
+          </div>
+
+          <div class="docs-section card" style="margin-top:1rem">
+            <h3>Stats &amp; Config</h3>
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-path">/api/stats</span>
+              </div>
+              <p class="endpoint-desc">Lifetime aggregated statistics (created, verified, failed, expired, locked).</p>
+            </div>
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-path">/api/config</span>
+              </div>
+              <p class="endpoint-desc">Current server configuration.</p>
+            </div>
+            <div class="endpoint">
+              <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-path">/api/health</span>
+              </div>
+              <p class="endpoint-desc">Health check — returns <code>{"status":"healthy"}</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /tab-docs -->
+
+  </main><!-- /app-main -->
+</div><!-- /app-shell -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
