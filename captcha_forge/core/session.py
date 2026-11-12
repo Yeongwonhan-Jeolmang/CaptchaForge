@@ -14,8 +14,7 @@ from __future__ import annotations
 import threading
 import time
 import uuid
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from dataclasses import dataclass
 
 from captcha_forge.core.base import Difficulty
 
@@ -149,9 +148,9 @@ class SessionManager:
         """
         self._default_ttl = default_ttl
         self._max_attempts = max_attempts
-        self._store: Dict[str, Session] = {}
+        self._store: dict[str, Session] = {}
         self._lock = threading.Lock()
-        self._stats: Dict[str, int] = {
+        self._stats: dict[str, int] = {
             "created": 0,
             "verified": 0,
             "failed": 0,
@@ -166,7 +165,7 @@ class SessionManager:
     def create(
         self,
         result,  # CaptchaResult
-        ttl: Optional[int] = None,
+        ttl: int | None = None,
     ) -> str:
         """Create a new session for a captcha result.
 
@@ -287,7 +286,7 @@ class SessionManager:
                     code="WRONG",
                 )
 
-    def get(self, session_id: str) -> Optional[Session]:
+    def get(self, session_id: str) -> Session | None:
         """Retrieve a session record without verifying it."""
         with self._lock:
             return self._store.get(session_id)
@@ -313,24 +312,24 @@ class SessionManager:
         """
         with self._lock:
             before = len(self._store)
-            self._store = {
-                sid: s for sid, s in self._store.items() if s.is_active
-            }
+            self._store = {sid: s for sid, s in self._store.items() if s.is_active}
             return before - len(self._store)
 
     def stats(self) -> dict:
         """Return a copy of the lifetime statistics dictionary."""
         with self._lock:
             active = sum(1 for s in self._store.values() if s.is_active)
-            return {**self._stats, "active_sessions": active, "total_sessions": len(self._store)}
+            return {
+                **self._stats,
+                "active_sessions": active,
+                "total_sessions": len(self._store),
+            }
 
-    def list_sessions(self, include_used: bool = False) -> List[dict]:
+    def list_sessions(self, include_used: bool = False) -> list[dict]:
         """Return a list of session dicts (answers redacted)."""
         with self._lock:
             return [
-                s.to_dict()
-                for s in self._store.values()
-                if include_used or s.is_active
+                s.to_dict() for s in self._store.values() if include_used or s.is_active
             ]
 
     # ------------------------------------------------------------------ #
@@ -340,5 +339,6 @@ class SessionManager:
     def _auto_purge(self) -> None:
         """Probabilistically purge expired sessions to keep memory bounded."""
         import random
+
         if random.random() < 0.1:  # 10 % chance on each create
             self.purge_expired()

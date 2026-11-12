@@ -10,13 +10,12 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
 
 # ---------------------------------------------------------------------------
 # Default font search paths (system + bundled)
 # ---------------------------------------------------------------------------
 
-_SYSTEM_FONT_DIRS: List[str] = [
+_SYSTEM_FONT_DIRS: list[str] = [
     "/usr/share/fonts",
     "/usr/local/share/fonts",
     os.path.expanduser("~/.fonts"),
@@ -37,7 +36,7 @@ _PREFERRED_FONT_NAMES = [
 ]
 
 
-def _find_font(font_dir: Optional[str] = None) -> Optional[str]:
+def _find_font(font_dir: str | None = None) -> str | None:
     """Locate a usable TTF font file on the host system.
 
     Searches *font_dir* first (if provided), then system directories.
@@ -45,7 +44,7 @@ def _find_font(font_dir: Optional[str] = None) -> Optional[str]:
     Returns:
         An absolute path to a ``.ttf`` file, or ``None`` if nothing is found.
     """
-    search_dirs: List[str] = []
+    search_dirs: list[str] = []
     if font_dir:
         search_dirs.append(font_dir)
     search_dirs.extend(_SYSTEM_FONT_DIRS)
@@ -112,9 +111,9 @@ class CaptchaConfig:
     max_length: int = 7
 
     # ---- Fonts ------------------------------------------------------------
-    font_path: Optional[str] = None
-    font_dir: Optional[str] = None
-    font_size_range: Tuple[int, int] = (36, 52)
+    font_path: str | None = None
+    font_dir: str | None = None
+    font_size_range: tuple[int, int] = (36, 52)
 
     # ---- Colors -----------------------------------------------------------
     bg_color_mode: str = "gradient"
@@ -122,11 +121,11 @@ class CaptchaConfig:
 
     # ---- Effects ----------------------------------------------------------
     noise_density: float = 0.04
-    line_count_range: Tuple[int, int] = (3, 7)
-    dot_count_range: Tuple[int, int] = (20, 60)
+    line_count_range: tuple[int, int] = (3, 7)
+    dot_count_range: tuple[int, int] = (20, 60)
     wave_amplitude: float = 5.0
     wave_frequency: float = 0.07
-    char_rotation_range: Tuple[int, int] = (-20, 20)
+    char_rotation_range: tuple[int, int] = (-20, 20)
     char_spacing_jitter: int = 4
     shadow_enabled: bool = True
     border_enabled: bool = True
@@ -144,17 +143,17 @@ class CaptchaConfig:
     cell_size: int = 64
 
     # ---- Math captcha -----------------------------------------------------
-    math_ops: List[str] = field(default_factory=lambda: ["+", "-", "*"])
+    math_ops: list[str] = field(default_factory=lambda: ["+", "-", "*"])
     math_max_operand: int = 20
 
-    def resolve_font(self) -> Optional[str]:
+    def resolve_font(self) -> str | None:
         """Return a resolved font path, falling back to auto-detection."""
         if self.font_path and os.path.isfile(self.font_path):
             return self.font_path
         return _find_font(self.font_dir)
 
     @classmethod
-    def from_dict(cls, data: dict) -> "CaptchaConfig":
+    def from_dict(cls, data: dict) -> CaptchaConfig:
         """Build a ``CaptchaConfig`` from a plain dictionary (e.g. JSON/YAML)."""
         valid_keys = {f.name for f in cls.__dataclass_fields__.values()}  # type: ignore[attr-defined]
         return cls(**{k: v for k, v in data.items() if k in valid_keys})
@@ -162,4 +161,5 @@ class CaptchaConfig:
     def to_dict(self) -> dict:
         """Serialise to a plain dictionary."""
         import dataclasses
+
         return dataclasses.asdict(self)

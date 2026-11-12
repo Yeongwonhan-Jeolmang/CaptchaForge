@@ -13,7 +13,7 @@ import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, Optional
+from typing import Any
 
 from PIL import Image
 
@@ -41,14 +41,13 @@ class Difficulty(Enum):
         }[self]
 
     @classmethod
-    def from_str(cls, value: str) -> "Difficulty":
+    def from_str(cls, value: str) -> Difficulty:
         """Parse a difficulty from a string (case-insensitive)."""
         try:
             return cls(value.lower())
         except ValueError:
             raise ValueError(
-                f"Unknown difficulty '{value}'. "
-                f"Valid options: {[d.value for d in cls]}"
+                f"Unknown difficulty '{value}'. Valid options: {[d.value for d in cls]}"
             )
 
 
@@ -72,7 +71,7 @@ class CaptchaResult:
     captcha_id: str
     captcha_type: str
     difficulty: Difficulty
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     # ------------------------------------------------------------------
     # Serialisation helpers
@@ -96,7 +95,7 @@ class CaptchaResult:
         mime = "image/png" if fmt.upper() == "PNG" else f"image/{fmt.lower()}"
         return f"data:{mime};base64,{self.to_base64(fmt)}"
 
-    def save(self, path: str, fmt: Optional[str] = None) -> None:
+    def save(self, path: str, fmt: str | None = None) -> None:
         """Save the captcha image to disk.
 
         Args:
@@ -109,7 +108,9 @@ class CaptchaResult:
             fmt = ext if ext in ("PNG", "JPEG", "GIF", "BMP", "WEBP") else "PNG"
         self.image.save(path, format=fmt)
 
-    def to_dict(self, include_image: bool = True, img_fmt: str = "PNG") -> Dict[str, Any]:
+    def to_dict(
+        self, include_image: bool = True, img_fmt: str = "PNG"
+    ) -> dict[str, Any]:
         """Serialise the result to a plain dictionary (JSON-safe).
 
         Args:
@@ -120,7 +121,7 @@ class CaptchaResult:
         Returns:
             A dict suitable for ``json.dumps``.
         """
-        payload: Dict[str, Any] = {
+        payload: dict[str, Any] = {
             "captcha_id": self.captcha_id,
             "captcha_type": self.captcha_type,
             "difficulty": self.difficulty.value,
@@ -152,14 +153,16 @@ class BaseCaptcha(ABC):
     def __init__(self, config=None) -> None:
         from captcha_forge.core.config import CaptchaConfig
 
-        self.config: "CaptchaConfig" = config or CaptchaConfig()
+        self.config: CaptchaConfig = config or CaptchaConfig()
 
     # ------------------------------------------------------------------
     # Abstract interface
     # ------------------------------------------------------------------
 
     @abstractmethod
-    def generate(self, difficulty: Difficulty = Difficulty.MEDIUM, **kwargs) -> CaptchaResult:
+    def generate(
+        self, difficulty: Difficulty = Difficulty.MEDIUM, **kwargs
+    ) -> CaptchaResult:
         """Generate a new captcha image.
 
         Args:
@@ -185,7 +188,7 @@ class BaseCaptcha(ABC):
         answer: str,
         captcha_type: str,
         difficulty: Difficulty,
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
     ) -> CaptchaResult:
         """Convenience factory for building a :class:`CaptchaResult`."""
         return CaptchaResult(

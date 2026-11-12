@@ -18,16 +18,12 @@ from __future__ import annotations
 import json
 import os
 import sys
-import time
-from pathlib import Path
-from typing import Optional
 
 import click
 from rich.console import Console
 from rich.panel import Panel
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn
+from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn
 from rich.table import Table
-from rich import print as rprint
 
 from captcha_forge.core.base import Difficulty
 from captcha_forge.core.config import CaptchaConfig
@@ -152,13 +148,13 @@ def generate_cmd(
     captcha_type: str,
     difficulty: str,
     palette: str,
-    length: Optional[int],
-    save_path: Optional[str],
-    save_dir: Optional[str],
+    length: int | None,
+    save_path: str | None,
+    save_dir: str | None,
     session: bool,
     show_answer: bool,
     json_out: bool,
-    seed: Optional[int],
+    seed: int | None,
 ) -> None:
     """Generate a single captcha image."""
     diff = Difficulty.from_str(difficulty)
@@ -209,7 +205,7 @@ def generate_cmd(
         )
 
     # --- Save image -------------------------------------------------------
-    dest: Optional[str] = save_path
+    dest: str | None = save_path
     if save_dir:
         os.makedirs(save_dir, exist_ok=True)
         dest = os.path.join(save_dir, f"{result.captcha_id}.png")
@@ -390,7 +386,7 @@ def verify_cmd(session_id: str, answer: str, json_out: bool) -> None:
     help="Port to bind (default: $PORT or 5050).",
 )
 @click.option("--debug", is_flag=True, default=False, help="Enable Flask debug mode.")
-def server_cmd(host: str, port: Optional[int], debug: bool) -> None:
+def server_cmd(host: str, port: int | None, debug: bool) -> None:
     """Start the CaptchaForge web GUI and REST API server."""
     from captcha_forge.web.app import run_server
 

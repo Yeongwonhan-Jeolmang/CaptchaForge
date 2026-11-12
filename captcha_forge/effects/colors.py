@@ -8,13 +8,12 @@ used by all captcha generators.
 from __future__ import annotations
 
 import random
-from typing import List, Optional, Tuple
 
 from PIL import Image, ImageDraw
 
 # RGB type alias
-RGB = Tuple[int, int, int]
-RGBA = Tuple[int, int, int, int]
+RGB = tuple[int, int, int]
+RGBA = tuple[int, int, int, int]
 
 # ---------------------------------------------------------------------------
 # Named palettes  (background_colors, text_colors)
@@ -114,8 +113,8 @@ class ColorPalette:
     def paint_gradient_background(
         self,
         image: Image.Image,
-        c1: Optional[RGB] = None,
-        c2: Optional[RGB] = None,
+        c1: RGB | None = None,
+        c2: RGB | None = None,
         direction: str = "diagonal",
     ) -> None:
         """Paint a linear gradient onto *image* in place.
@@ -141,7 +140,7 @@ class ColorPalette:
     def paint_noisy_background(
         self,
         image: Image.Image,
-        base_colour: Optional[RGB] = None,
+        base_colour: RGB | None = None,
         variance: int = 18,
     ) -> None:
         """Paint a solid colour with per-pixel Gaussian jitter."""
@@ -158,7 +157,7 @@ class ColorPalette:
     def paint_pattern_background(
         self,
         image: Image.Image,
-        base_colour: Optional[RGB] = None,
+        base_colour: RGB | None = None,
     ) -> None:
         """Paint a subtle dot/grid pattern background."""
         p = self._resolve(self._name)
@@ -198,7 +197,7 @@ class ColorPalette:
             )
         return random.choice(p["texts"])
 
-    def char_gradient_colours(self, n: int) -> List[RGB]:
+    def char_gradient_colours(self, n: int) -> list[RGB]:
         """Return a list of *n* colours forming a smooth gradient for text."""
         p = self._resolve(self._name)
         c1 = random.choice(p["texts"])

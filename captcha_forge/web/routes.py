@@ -122,8 +122,7 @@ def generate():
     captcha_type = body.get("type", "text").lower()
     if captcha_type not in _GENERATORS:
         return _err(
-            f"Unknown captcha type '{captcha_type}'. "
-            f"Valid: {list(_GENERATORS.keys())}",
+            f"Unknown captcha type '{captcha_type}'. Valid: {list(_GENERATORS.keys())}",
             code="INVALID_TYPE",
         )
 

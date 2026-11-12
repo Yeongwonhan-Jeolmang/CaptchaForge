@@ -8,9 +8,7 @@ to produce images that are easy for humans but hard for OCR tools.
 
 from __future__ import annotations
 
-import math
 import random
-from typing import List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -20,7 +18,7 @@ from captcha_forge.effects.colors import ColorPalette
 from captcha_forge.effects.distortion import DistortionEngine
 from captcha_forge.effects.noise import NoiseGenerator
 
-RGB = Tuple[int, int, int]
+RGB = tuple[int, int, int]
 
 
 class TextCaptcha(BaseCaptcha):
@@ -50,9 +48,9 @@ class TextCaptcha(BaseCaptcha):
 
     def __init__(
         self,
-        config: Optional[CaptchaConfig] = None,
+        config: CaptchaConfig | None = None,
         palette_name: str = "random",
-        seed: Optional[int] = None,
+        seed: int | None = None,
     ) -> None:
         super().__init__(config)
         self._palette = ColorPalette(palette_name)
@@ -66,9 +64,9 @@ class TextCaptcha(BaseCaptcha):
     def generate(
         self,
         difficulty: Difficulty = Difficulty.MEDIUM,
-        length: Optional[int] = None,
-        text: Optional[str] = None,
-        palette_name: Optional[str] = None,
+        length: int | None = None,
+        text: str | None = None,
+        palette_name: str | None = None,
         **kwargs,
     ) -> CaptchaResult:
         """Generate a text captcha image.
@@ -211,7 +209,7 @@ class TextCaptcha(BaseCaptcha):
         self,
         image: Image.Image,
         text: str,
-        font_path: Optional[str],
+        font_path: str | None,
         base_size: int,
         colours: list,
         mult: float,

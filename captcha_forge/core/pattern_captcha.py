@@ -13,34 +13,40 @@ from __future__ import annotations
 
 import math
 import random
-from typing import List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
 from captcha_forge.core.base import BaseCaptcha, CaptchaResult, Difficulty
 from captcha_forge.core.config import CaptchaConfig
-from captcha_forge.effects.colors import ColorPalette, PALETTES
+from captcha_forge.effects.colors import ColorPalette
 from captcha_forge.effects.noise import NoiseGenerator
 
-RGB = Tuple[int, int, int]
+RGB = tuple[int, int, int]
 
 # Shape renderers -----------------------------------------------------------
 
-def _draw_circle(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float) -> None:
+
+def _draw_circle(
+    draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float
+) -> None:
     cx = (bbox[0] + bbox[2]) / 2
     cy = (bbox[1] + bbox[3]) / 2
     r = (bbox[2] - bbox[0]) / 2 * 0.65 * size_factor
     draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=colour)
 
 
-def _draw_square(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float) -> None:
+def _draw_square(
+    draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float
+) -> None:
     cx = (bbox[0] + bbox[2]) / 2
     cy = (bbox[1] + bbox[3]) / 2
     half = (bbox[2] - bbox[0]) / 2 * 0.55 * size_factor
     draw.rectangle([cx - half, cy - half, cx + half, cy + half], fill=colour)
 
 
-def _draw_triangle(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float) -> None:
+def _draw_triangle(
+    draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float
+) -> None:
     cx = (bbox[0] + bbox[2]) / 2
     cy = (bbox[1] + bbox[3]) / 2
     r = (bbox[2] - bbox[0]) / 2 * 0.65 * size_factor
@@ -52,7 +58,9 @@ def _draw_triangle(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_fact
     draw.polygon(pts, fill=colour)
 
 
-def _draw_diamond(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float) -> None:
+def _draw_diamond(
+    draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float
+) -> None:
     cx = (bbox[0] + bbox[2]) / 2
     cy = (bbox[1] + bbox[3]) / 2
     half_w = (bbox[2] - bbox[0]) / 2 * 0.55 * size_factor
@@ -61,7 +69,9 @@ def _draw_diamond(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_facto
     draw.polygon(pts, fill=colour)
 
 
-def _draw_star(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float) -> None:
+def _draw_star(
+    draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float
+) -> None:
     cx = (bbox[0] + bbox[2]) / 2
     cy = (bbox[1] + bbox[3]) / 2
     outer = (bbox[2] - bbox[0]) / 2 * 0.62 * size_factor
@@ -75,11 +85,16 @@ def _draw_star(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: 
     draw.polygon(pts, fill=colour)
 
 
-def _draw_hexagon(draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float) -> None:
+def _draw_hexagon(
+    draw: ImageDraw.ImageDraw, bbox: list, colour: RGB, size_factor: float
+) -> None:
     cx = (bbox[0] + bbox[2]) / 2
     cy = (bbox[1] + bbox[3]) / 2
     r = (bbox[2] - bbox[0]) / 2 * 0.60 * size_factor
-    pts = [(cx + r * math.cos(math.pi / 3 * i), cy + r * math.sin(math.pi / 3 * i)) for i in range(6)]
+    pts = [
+        (cx + r * math.cos(math.pi / 3 * i), cy + r * math.sin(math.pi / 3 * i))
+        for i in range(6)
+    ]
     draw.polygon(pts, fill=colour)
 
 
@@ -122,9 +137,9 @@ class PatternCaptcha(BaseCaptcha):
 
     def __init__(
         self,
-        config: Optional[CaptchaConfig] = None,
+        config: CaptchaConfig | None = None,
         palette_name: str = "random",
-        seed: Optional[int] = None,
+        seed: int | None = None,
     ) -> None:
         super().__init__(config)
         self._palette = ColorPalette(palette_name)
@@ -138,7 +153,7 @@ class PatternCaptcha(BaseCaptcha):
     def generate(
         self,
         difficulty: Difficulty = Difficulty.MEDIUM,
-        palette_name: Optional[str] = None,
+        palette_name: str | None = None,
         **kwargs,
     ) -> CaptchaResult:
         """Generate a pattern captcha.
@@ -178,7 +193,7 @@ class PatternCaptcha(BaseCaptcha):
         # --- Choose difference mode ----------------------------------------
         diff_modes = ["colour", "shape", "size"]
         if mult >= 3.0:
-            diff_mode = "colour"   # Hardest: only colour differs
+            diff_mode = "colour"  # Hardest: only colour differs
         else:
             diff_mode = self._rng.choice(diff_modes)
 
@@ -191,15 +206,23 @@ class PatternCaptcha(BaseCaptcha):
             for col in range(cols):
                 shade = 22 if (row + col) % 2 == 0 else 30
                 x0, y0 = col * cell, row * cell
-                draw.rectangle([x0, y0, x0 + cell - 1, y0 + cell - 1], fill=(shade, shade, shade + 8))
+                draw.rectangle(
+                    [x0, y0, x0 + cell - 1, y0 + cell - 1],
+                    fill=(shade, shade, shade + 8),
+                )
 
         # Shapes
         for row in range(rows):
             for col in range(cols):
-                is_odd = (row == odd_row and col == odd_col)
+                is_odd = row == odd_row and col == odd_col
                 x0, y0 = col * cell, row * cell
                 padding = max(6, int(cell * 0.12))
-                bbox = [x0 + padding, y0 + padding, x0 + cell - padding, y0 + cell - padding]
+                bbox = [
+                    x0 + padding,
+                    y0 + padding,
+                    x0 + cell - padding,
+                    y0 + cell - padding,
+                ]
 
                 if is_odd:
                     shape, colour, size_f = self._odd_cell_params(
@@ -207,7 +230,9 @@ class PatternCaptcha(BaseCaptcha):
                     )
                 else:
                     shape = base_shape
-                    colour = self._jitter_colour(base_colour, int(12 * (1 / max(mult, 0.1))))
+                    colour = self._jitter_colour(
+                        base_colour, int(12 * (1 / max(mult, 0.1)))
+                    )
                     size_f = 1.0
 
                 SHAPE_RENDERERS[shape](draw, bbox, colour, size_f)
@@ -225,7 +250,9 @@ class PatternCaptcha(BaseCaptcha):
         if mult >= 1.0:
             image = self._noise.add_pixel_noise(image, density=0.015 * mult)
         if mult >= 2.0:
-            self._noise.add_dot_clusters(image, count=int(15 * mult), radius_range=(1, 2))
+            self._noise.add_dot_clusters(
+                image, count=int(15 * mult), radius_range=(1, 2)
+            )
 
         answer_str = f"R{odd_row + 1}C{odd_col + 1}"
 
@@ -256,7 +283,7 @@ class PatternCaptcha(BaseCaptcha):
         mode: str,
         palette_data: dict,
         mult: float,
-    ) -> Tuple[str, RGB, float]:
+    ) -> tuple[str, RGB, float]:
         """Return (shape, colour, size_factor) for the odd cell."""
         if mode == "shape":
             other_shapes = [s for s in SHAPE_NAMES if s != base_shape]
@@ -264,10 +291,15 @@ class PatternCaptcha(BaseCaptcha):
             return odd_shape, base_colour, 1.0
 
         if mode == "colour":
-            other_colours = [c for c in palette_data["accents"] + palette_data["backgrounds"]
-                             if c != base_colour]
-            odd_colour = self._rng.choice(other_colours) if other_colours else (
-                255 - base_colour[0], 255 - base_colour[1], 255 - base_colour[2]
+            other_colours = [
+                c
+                for c in palette_data["accents"] + palette_data["backgrounds"]
+                if c != base_colour
+            ]
+            odd_colour = (
+                self._rng.choice(other_colours)
+                if other_colours
+                else (255 - base_colour[0], 255 - base_colour[1], 255 - base_colour[2])
             )
             return base_shape, odd_colour, 1.0
 
@@ -278,8 +310,7 @@ class PatternCaptcha(BaseCaptcha):
     def _jitter_colour(self, colour: RGB, variance: int) -> RGB:
         """Apply small per-channel jitter to a colour."""
         return tuple(  # type: ignore[return-value]
-            max(0, min(255, c + self._rng.randint(-variance, variance)))
-            for c in colour
+            max(0, min(255, c + self._rng.randint(-variance, variance))) for c in colour
         )
 
     def _add_labels(
@@ -309,10 +340,22 @@ class PatternCaptcha(BaseCaptcha):
         for col in range(cols):
             col_label = chr(ord("A") + col)
             x = label_size + col * cell + cell // 2
-            draw.text((x, label_size // 2), col_label, font=fnt, fill=label_colour, anchor="mm")
+            draw.text(
+                (x, label_size // 2),
+                col_label,
+                font=fnt,
+                fill=label_colour,
+                anchor="mm",
+            )
 
         for row in range(rows):
             y = label_size + row * cell + cell // 2
-            draw.text((label_size // 2, y), str(row + 1), font=fnt, fill=label_colour, anchor="mm")
+            draw.text(
+                (label_size // 2, y),
+                str(row + 1),
+                font=fnt,
+                fill=label_colour,
+                anchor="mm",
+            )
 
         return labelled

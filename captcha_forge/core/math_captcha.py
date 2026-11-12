@@ -11,10 +11,8 @@ operations for harder levels.
 
 from __future__ import annotations
 
-import math
 import operator
 import random
-from typing import Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -24,7 +22,7 @@ from captcha_forge.effects.colors import ColorPalette
 from captcha_forge.effects.distortion import DistortionEngine
 from captcha_forge.effects.noise import NoiseGenerator
 
-RGB = Tuple[int, int, int]
+RGB = tuple[int, int, int]
 
 # Map of symbol → (display_symbol, callable)
 _OPS = {
@@ -62,9 +60,9 @@ class MathCaptcha(BaseCaptcha):
 
     def __init__(
         self,
-        config: Optional[CaptchaConfig] = None,
+        config: CaptchaConfig | None = None,
         palette_name: str = "random",
-        seed: Optional[int] = None,
+        seed: int | None = None,
     ) -> None:
         super().__init__(config)
         self._palette = ColorPalette(palette_name)
@@ -78,7 +76,7 @@ class MathCaptcha(BaseCaptcha):
     def generate(
         self,
         difficulty: Difficulty = Difficulty.MEDIUM,
-        palette_name: Optional[str] = None,
+        palette_name: str | None = None,
         **kwargs,
     ) -> CaptchaResult:
         """Generate a math captcha.
@@ -145,7 +143,7 @@ class MathCaptcha(BaseCaptcha):
     # Expression builders
     # ------------------------------------------------------------------ #
 
-    def _build_expression(self, mult: float) -> Tuple[str, int]:
+    def _build_expression(self, mult: float) -> tuple[str, int]:
         """Build an arithmetic expression and compute its answer.
 
         Easy/medium → single binary operation.
@@ -158,9 +156,8 @@ class MathCaptcha(BaseCaptcha):
             # Two-operation chained expression e.g. "12 + 5 × 3"
             op1_sym = self._rng.choice(allowed_ops)
             op2_sym = self._rng.choice(allowed_ops)
-            a, b, c = (
-                self._safe_operands(op1_sym, max_op)
-                + (self._rng.randint(1, max(2, max_op // 3)),)
+            a, b, c = self._safe_operands(op1_sym, max_op) + (
+                self._rng.randint(1, max(2, max_op // 3)),
             )
             display1, fn1 = _OPS[op1_sym]
             display2, fn2 = _OPS[op2_sym]
@@ -178,7 +175,7 @@ class MathCaptcha(BaseCaptcha):
 
         return expression, int(answer)
 
-    def _safe_operands(self, op: str, max_op: int) -> Tuple[int, int]:
+    def _safe_operands(self, op: str, max_op: int) -> tuple[int, int]:
         """Generate operands that produce clean integer results."""
         if op == "/":
             b = self._rng.randint(1, max(2, max_op // 4))

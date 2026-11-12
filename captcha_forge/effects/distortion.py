@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Tuple
 
 import numpy as np
 from PIL import Image

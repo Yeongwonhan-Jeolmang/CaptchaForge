@@ -11,8 +11,8 @@ Usage:
     python main.py --help
 """
 
-import sys
 import os
+import sys
 
 # Make the package importable when running from the project root
 sys.path.insert(0, os.path.dirname(__file__))

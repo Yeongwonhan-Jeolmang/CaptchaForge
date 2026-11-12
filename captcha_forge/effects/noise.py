@@ -7,14 +7,12 @@ Gaussian blur softening to make captcha images harder to OCR.
 
 from __future__ import annotations
 
-import math
 import random
-from typing import Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-RGB = Tuple[int, int, int]
+RGB = tuple[int, int, int]
 
 
 class NoiseGenerator:
@@ -27,7 +25,7 @@ class NoiseGenerator:
         seed: Optional random seed for reproducible noise.
     """
 
-    def __init__(self, seed: Optional[int] = None) -> None:
+    def __init__(self, seed: int | None = None) -> None:
         self._rng = random.Random(seed)
         self._np_rng = np.random.default_rng(seed)
 
@@ -117,8 +115,8 @@ class NoiseGenerator:
         self,
         image: Image.Image,
         count: int = 5,
-        colour: Optional[RGB] = None,
-        width_range: Tuple[int, int] = (1, 3),
+        colour: RGB | None = None,
+        width_range: tuple[int, int] = (1, 3),
         curved: bool = True,
     ) -> None:
         """Draw random straight or curved lines across the image.
@@ -152,8 +150,8 @@ class NoiseGenerator:
         self,
         image: Image.Image,
         count: int = 40,
-        colour: Optional[RGB] = None,
-        radius_range: Tuple[int, int] = (1, 3),
+        colour: RGB | None = None,
+        radius_range: tuple[int, int] = (1, 3),
     ) -> None:
         """Scatter small filled circles across the image.
 
@@ -181,7 +179,7 @@ class NoiseGenerator:
         self,
         image: Image.Image,
         count: int = 3,
-        colour: Optional[RGB] = None,
+        colour: RGB | None = None,
     ) -> None:
         """Draw random arcs that intersect the text region.
 
